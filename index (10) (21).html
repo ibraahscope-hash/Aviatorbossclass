@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛩️ Aviator Boss – Premium Strategy Class</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-red: #dc143c;
+            --dark-black: #0f0f0f;
+            --light-bg: #f8f8f8;
+            --white: #ffffff;
+            --gray-dark: #1a1a1a;
+            --gray-light: #e8e8e8;
+            --text-dark: #333333;
+            --accent-gold: #ffd700;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* ============ ANIMATIONS ============ */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(220, 20, 60, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(220, 20, 60, 0.8);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes rotate-badge {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ============ HEADER/NAVBAR ============ */
+        header {
+            background: var(--white);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--dark-black);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideInLeft 0.6s ease;
+        }
+
+        .logo span {
+            color: var(--primary-red);
+        }
+
+        nav {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        nav a:hover {
+            color: var(--primary-red);
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+        }
+
+        /* ============ HERO SECTION ============ */
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--light-bg) 0%, rgba(220, 20, 60, 0.05) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 80px 40px;
+            gap: 50px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(220, 20, 60, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .hero-content {
+            flex: 1;
+            z-index: 2;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .hero-title {
+            font-size: 56px;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            color: var(--dark-black);
+        }
+
+        .hero-title .emoji {
+            font-size: 64px;
+            display: inline-block;
+            margin-right: 10px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .hero-title .highlight {
+            color: var(--primary-red);
+        }
+
+        .hero-subtitle {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 40px;
+            line-height: 1.6;
+            max-width: 500px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease 0.3s both;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--primary-red);
+            color: var(--white);
+            animation: pulse-glow 2s ease infinite;
+            box-shadow: 0 10px 30px rgba(220, 20, 60, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(220, 20, 60, 0.6);
+        }
+
+        .btn-secondary {
+            background: var(--dark-black);
+            color: var(--white);
+            border: 2px solid var(--primary-red);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-red);
+            transform: translateY(-3px);
+        }
+
+        .btn-tertiary {
+            background: var(--white);
+            color: var(--primary-red);
+            border: 2px solid var(--primary-red);
+        }
+
+        .btn-tertiary:hover {
+            background: var(--primary-red);
+            color: var(--white);
+            transform: translateY(-3px);
+        }
+
+        .btn-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-image {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+            animation: slideInLeft 1s ease;
+        }
+
+        .image-carousel {
+            width: 100%;
+            max-width: 450px;
+            height: 450px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(220, 20, 60, 0.3);
+            position: relative;
+        }
+
+        .carousel-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .image-badge {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(220, 20, 60, 0.95);
+            color: var(--white);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+            animation: rotate-badge 20s linear infinite;
+        }
+
+        @media (max-width: 1024px) {
+            .hero {
+                flex-direction: column;
+                padding: 60px 30px;
+            }
+
+            .hero-image {
+                max-width: 100%;
+            }
+
+            .image-carousel {
+                max-width: 100%;
+                height: 350px;
+            }
+
+            .hero-title {
+                font-size: 42px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 40px 20px;
+                min-height: auto;
+            }
+
+            .hero-title {
+                font-size: 32px;
+            }
+
+            .hero-title .emoji {
+                font-size: 40px;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* ============ ABOUT SECTION ============ */
+        .about {
+            padding: 80px 40px;
+            background: var(--white);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 50px;
+            text-align: center;
+            color: var(--dark-black);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .section-title .accent {
+            color: var(--primary-red);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+        }
+
+        .about-card {
+            background: linear-gradient(135deg, var(--light-bg) 0%, rgba(220, 20, 60, 0.05) 100%);
+            padding: 40px 30px;
+            border-radius: 12px;
+            border-left: 5px solid var(--primary-red);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease both;
+        }
+
+        .about-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .about-card:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .about-card:nth-child(4) {
+            animation-delay: 0.6s;
+        }
+
+        .about-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(220, 20, 60, 0.2);
+        }
+
+        .card-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--dark-black);
+        }
+
+        .card-text {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .price-tag {
+            background: var(--primary-red);
+            color: var(--white);
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 18px;
+            display: inline-block;
+            margin-top: 20px;
+            animation: pulse-glow 2s ease infinite;
+        }
+
+        /* ============ CURRICULUM SECTION ============ */
+        .curriculum {
+            padding: 80px 40px;
+            background: linear-gradient(135deg, rgba(220, 20, 60, 0.05) 0%, var(--light-bg) 100%);
+        }
+
+        .curriculum-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .curriculum-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .curriculum-card {
+            background: var(--white);
+            padding: 40px 30px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-top: 4px solid var(--primary-red);
+            animation: fadeInUp 0.8s ease both;
+        }
+
+        .curriculum-card:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .curriculum-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .curriculum-card:nth-child(4) {
+            animation-delay: 0.45s;
+        }
+
+        .curriculum-card:nth-child(5) {
+            animation-delay: 0.6s;
+        }
+
+        .curriculum-card:nth-child(6) {
+            animation-delay: 0.75s;
+        }
+
+        .curriculum-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 20px 50px rgba(220, 20, 60, 0.3);
+            background: linear-gradient(135deg, var(--white) 0%, rgba(220, 20, 60, 0.03) 100%);
+        }
+
+        .curriculum-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .curriculum-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--dark-black);
+            margin-bottom: 10px;
+        }
+
+        .curriculum-text {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        /* ============ HIGHLIGHTS SECTION ============ */
+        .highlights {
+            padding: 80px 40px;
+            background: var(--dark-black);
+            color: var(--white);
+            margin: 50px 0;
+        }
+
+        .highlights-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .highlights-title {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 50px;
+            text-align: center;
+            color: var(--white);
+        }
+
+        .highlights-title .accent {
+            color: var(--accent-gold);
+        }
+
+        .highlights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .highlight-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 35px;
+            border-radius: 12px;
+            border: 1px solid rgba(220, 20, 60, 0.3);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease both;
+        }
+
+        .highlight-item:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .highlight-item:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .highlight-item:hover {
+            border-color: var(--primary-red);
+            background: rgba(220, 20, 60, 0.1);
+            transform: translateY(-8px);
+        }
+
+        .highlight-check {
+            color: var(--accent-gold);
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .highlight-text {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* ============ CTA BANNER ============ */
+        .cta-banner {
+            background: linear-gradient(135deg, var(--primary-red) 0%, #c71228 100%);
+            color: var(--white);
+            padding: 60px 40px;
+            text-align: center;
+            margin: 60px 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(220, 20, 60, 0.4);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .cta-banner-title {
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .cta-banner-text {
+            font-size: 18px;
+            margin-bottom: 30px;
+            opacity: 0.95;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ============ FOOTER ============ */
+        footer {
+            background: var(--dark-black);
+            color: var(--white);
+            padding: 40px;
+            text-align: center;
+            border-top: 2px solid var(--primary-red);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-text {
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            color: var(--accent-gold);
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: var(--primary-red);
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 768px) {
+            .about, .curriculum {
+                padding: 50px 20px;
+            }
+
+            .section-title {
+                font-size: 32px;
+            }
+
+            .curriculum-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .highlights {
+                padding: 50px 20px;
+                margin: 30px 0;
+            }
+
+            .cta-banner {
+                padding: 40px 20px;
+                margin: 30px 20px;
+                border-radius: 12px;
+            }
+
+            .cta-banner-title {
+                font-size: 24px;
+            }
+
+            .cta-banner-text {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ============ HEADER ============ -->
+    <header>
+        <div class="logo">
+            <span>🛩️</span> Aviator Boss
+        </div>
+        <nav>
+            <a onclick="scrollToSection('curriculum')">Learn</a>
+            <a onclick="scrollToSection('about')">About</a>
+            <a href="#faq">FAQ</a>
+        </nav>
+    </header>
+
+    <!-- ============ HERO SECTION ============ -->
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <span class="emoji">🛩️</span>Aviator <span class="highlight">Boss</span>
+                <br>Premium Strategy Class
+            </h1>
+            <p class="hero-subtitle">
+                Learn disciplined strategy, budget planning, and stable gameplay methods. Master the art of strategic trading with our premium course.
+            </p>
+            <div class="cta-buttons">
+                <a href="https://whatsapp.com/channel/0029VbC37aIIN9ifi909tb1t" target="_blank" class="btn btn-primary btn-icon">
+                    📱 Join Channel
+                </a>
+                <a href="https://chat.whatsapp.com/EabujdhRrKv8hGVLlPWJ9V?mode=wwtMtowa" target="_blank" class="btn btn-secondary btn-icon">
+                    👥 Join Group
+                </a>
+                <a href="https://wa.me/255772542514?text=Hello%2C%20nipo%20tayari%20kulipia%20Tsh%205%2C000%20kujiunga%20na%20🛩️%20𝐀𝐯𝐢𝐚𝐭𝐨𝐫%20𝐁𝐨𝐬𝐬%20%E2%80%93%20𝐏𝐫𝐞𝐦𝐢𝐮𝐦%20𝐒𝐭𝐫𝐚𝐭𝐞𝐠𝐲%20𝐂𝐥𝐚𝐬𝐬" target="_blank" class="btn btn-tertiary btn-icon">
+                    🎧 Mtowa Huduma
+                </a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <div class="image-carousel">
+                <img id="carouselImage" class="carousel-image" src="https://files.catbox.moe/hwigaf.png" alt="Aviator Boss Premium Class">
+                <div class="image-badge">🔥 Premium</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ ABOUT SECTION ============ -->
+    <section class="about" id="about">
+        <h2 class="section-title">Why <span class="accent">Aviator Boss?</span></h2>
+        <div class="about-grid">
+            <div class="about-card">
+                <div class="card-icon">🎓</div>
+                <div class="card-title">Expert Training</div>
+                <div class="card-text">Learn from experienced traders who have mastered disciplined strategy and consistent profits.</div>
+            </div>
+            <div class="about-card">
+                <div class="card-icon">💰</div>
+                <div class="card-title">Budget Planning</div>
+                <div class="card-text">Master professional budget management and risk control techniques used by elite traders.</div>
+            </div>
+            <div class="about-card">
+                <div class="card-icon">📊</div>
+                <div class="card-title">Pattern Recognition</div>
+                <div class="card-text">Understand market patterns and learn to read charts like a professional analyst.</div>
+            </div>
+            <div class="about-card">
+                <div class="card-icon">🛡️</div>
+                <div class="card-title">Proven System</div>
+                <div class="card-text">Trusted by hundreds of students. Our method reduces mistakes and stabilizes your gameplay.</div>
+                <span class="price-tag">💵 TSh 5,000</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ CURRICULUM SECTION ============ -->
+    <section class="curriculum" id="curriculum">
+        <div class="curriculum-container">
+            <h2 class="section-title">What You Will <span class="accent">Learn</span></h2>
+            <div class="curriculum-grid">
+                <div class="curriculum-card">
+                    <div class="curriculum-icon">💼</div>
+                    <h3 class="curriculum-title">Budget System</h3>
+                    <p class="curriculum-text">Master professional budget allocation and capital management strategies.</p>
+                </div>
+                <div class="curriculum-card">
+                    <div class="curriculum-icon">🎯</div>
+                    <h3 class="curriculum-title">Entry & Exit Discipline</h3>
+                    <p class="curriculum-text">Learn precise entry and exit points with strict discipline for maximum profits.</p>
+                </div>
+                <div class="curriculum-card">
+                    <div class="curriculum-icon">📈</div>
+                    <h3 class="curriculum-title">Read Patterns</h3>
+                    <p class="curriculum-text">Understand market patterns and technical analysis like a professional trader.</p>
+                </div>
+                <div class="curriculum-card">
+                    <div class="curriculum-icon">🛑</div>
+                    <h3 class="curriculum-title">Reduce Mistakes & Losses</h3>
+                    <p class="curriculum-text">Eliminate costly errors and implement proven loss reduction techniques.</p>
+                </div>
+                <div class="curriculum-card">
+                    <div class="curriculum-icon">📚</div>
+                    <h3 class="curriculum-title">Structured Learning</h3>
+                    <p class="curriculum-text">Step-by-step training modules designed for beginners to advanced traders.</p>
+                </div>
+                <div class="curriculum-card">
+                    <div class="curriculum-icon">📱</div>
+                    <h3 class="curriculum-title">Daily Support</h3>
+                    <p class="curriculum-text">Get dedicated WhatsApp support with daily guidance and strategy updates.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ HIGHLIGHTS SECTION ============ -->
+    <section class="highlights">
+        <div class="highlights-container">
+            <h2 class="highlights-title">Why Join <span class="accent">Today?</span></h2>
+            <div class="highlights-grid">
+                <div class="highlight-item">
+                    <p class="highlight-text">
+                        <span class="highlight-check">✓</span>
+                        Proven track record with 100+ successful students
+                    </p>
+                </div>
+                <div class="highlight-item">
+                    <p class="highlight-text">
+                        <span class="highlight-check">✓</span>
+                        Lifetime access to materials and daily updates
+                    </p>
+                </div>
+                <div class="highlight-item">
+                    <p class="highlight-text">
+                        <span class="highlight-check">✓</span>
+                        Personal WhatsApp support group with mentors
+                    </p>
+                </div>
+                <div class="highlight-item">
+                    <p class="highlight-text">
+                        <span class="highlight-check">✓</span>
+                        Real strategies used by professional traders
+                    </p>
+                </div>
+                <div class="highlight-item">
+                    <p class="highlight-text">
+                        <span class="highlight-check">✓</span>
+                        Affordable pricing - just Tsh 5,000
+                    </p>
+                </div>
+                <div class="highlight-item">
+                    <p class="highlight-text">
+                        <span class="highlight-check">✓</span>
+                        Money-back guarantee if unsatisfied
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ CTA BANNER ============ -->
+    <section class="cta-banner" id="cta">
+        <h2 class="cta-banner-title">Ready to Master Strategy?</h2>
+        <p class="cta-banner-text">
+            Click "Mtowa Huduma" to request approval and gain instant access to the premium class. Limited slots available!
+        </p>
+        <a href="https://wa.me/255772542514?text=Hello%2C%20nipo%20tayari%20kulipia%20Tsh%205%2C000%20kujiunga%20na%20🛩️%20𝐀𝐯𝐢𝐚𝐭𝐨𝐫%20𝐁𝐨𝐬𝐬%20%E2%80%93%20𝐏𝐫𝐞𝐦𝐢𝐮𝐦%20𝐒𝐭𝐫𝐚𝐭𝐞𝐠𝐲%20𝐂𝐥𝐚𝐬𝐬" target="_blank" class="btn btn-primary btn-icon">
+            🎧 Mtowa Huduma – Request Access
+        </a>
+    </section>
+
+    <!-- ============ FOOTER ============ -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-text">
+                🛩️ <strong>Aviator Boss – Premium Strategy Class</strong>
+            </div>
+            <div class="footer-text">
+                Learn Disciplined Strategy • Budget Planning • Stable Gameplay
+            </div>
+            <div class="footer-text">
+                Price: TSh 5,000 | Daily WhatsApp Support
+            </div>
+            <div class="social-links">
+                <a href="https://whatsapp.com/channel/0029VbC37aIIN9ifi909tb1t" target="_blank">📱 Channel</a>
+                <a href="https://chat.whatsapp.com/EabujdhRrKv8hGVLlPWJ9V?mode=wwtMtowa" target="_blank">👥 Group</a>
+                <a href="https://wa.me/255772542514" target="_blank">🎧 Support</a>
+            </div>
+            <div class="footer-text" style="margin-top: 20px; opacity: 0.7;">
+                © 2025 Aviator Boss. All rights reserved. Premium Strategy Education.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============ JAVASCRIPT ============ -->
+    <script>
+        // Rotating carousel every 3 seconds
+        const images = [
+            'https://files.catbox.moe/hwigaf.png',
+            'https://files.catbox.moe/hwigaf.png',
+            'https://files.catbox.moe/hwigaf.png',
+            'https://files.catbox.moe/hwigaf.png'
+        ];
+
+        let currentImageIndex = 0;
+        const carouselImage = document.getElementById('carouselImage');
+
+        function rotateImage() {
+            currentImageIndex = (currentImageIndex + 1) % images.length;
+            carouselImage.style.animation = 'none';
+            setTimeout(() => {
+                carouselImage.src = images[currentImageIndex];
+                carouselImage.style.animation = 'fadeInUp 0.5s ease';
+            }, 10);
+        }
+
+        // Change image every 3 seconds
+        setInterval(rotateImage, 3000);
+
+        // Smooth scroll function
+        function scrollToSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Add scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'fadeInUp 0.6s ease forwards';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        // Observe all cards
+        document.querySelectorAll('.about-card, .curriculum-card, .highlight-item').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
